@@ -471,7 +471,7 @@ function renderRecords() {
 function renderSync() {
   const el = $('#sync');
   el.className = 'sync ' + syncState;
-  const txt = { local: 'Not connected yet', ok: '🔒 Synced' + (lastSync ? ' ' + fmtTime(lastSync) : ''), busy: 'Syncing…', off: 'Offline — will sync later', err: 'Sync problem — tap ⚙️' }[syncState];
+  const txt = { local: 'Not connected yet', ok: '🔒 Synced' + (lastSync ? ' ' + fmtTime(lastSync) : ''), busy: 'Syncing…', off: "Saved on this phone ☀️ syncs when you're online", err: 'Saved on this phone ☀️ syncing soon' }[syncState];
   el.querySelector('span').textContent = txt + (OUT.size && syncState !== 'busy' && syncState !== 'local' ? ` (${OUT.size} waiting)` : '');
 }
 
@@ -761,7 +761,7 @@ function settingsSheet() {
 
     <div class="card" style="margin-top:14px">
       <h3>🔒 Family & privacy</h3>
-      <p class="mini">Sync: <b>${esc({ local: 'not connected', ok: 'working', busy: 'syncing', off: 'offline — will catch up later', err: 'problem' }[syncState])}</b>${syncErr && syncState === 'err' ? '<br>' + esc(syncErr.slice(0, 160)) : ''}</p>
+      <p class="mini">Sync: <b>${esc({ local: 'not connected', ok: 'working', busy: 'syncing', off: 'offline — everything is saved on this phone and will catch up', err: "the server isn't answering right now — everything is saved on this phone and will sync automatically" }[syncState])}</b>${syncErr && syncState === 'err' ? '<br>' + esc(syncErr.slice(0, 160)) : ''}</p>
       <p class="mini">Everything you log is <b>end-to-end encrypted</b> on your phones. The server only stores scrambled data, so nobody else — not even the app's maker — can read it.</p>
       <div class="btnrow" style="margin-top:8px">
         <button class="pill pri" id="inviteBtn">💌 Invite someone</button>
@@ -968,7 +968,7 @@ $('#gear').onclick = settingsSheet;
 $('#prevDay').onclick = () => { day = addDays(day, -1); render(); };
 $('#nextDay').onclick = () => { day = addDays(day, 1); render(); };
 $('#exportBtn').onclick = exportCSV;
-$('#sync').onclick = () => !S.fam ? welcomeSheet() : syncState === 'err' ? settingsSheet() : sync();
+$('#sync').onclick = () => !S.fam ? welcomeSheet() : (sync(), toast('Checking for updates…'));
 document.addEventListener('click', e => {
   const tile = e.target.closest('.tile'); if (tile) return tapType(tile.dataset.type);
   const rm = e.target.closest('[data-rem]'); if (rm) { const r = reminders().find(x => x.key === rm.dataset.rem); if (r) quickFromReminder(r); return; }

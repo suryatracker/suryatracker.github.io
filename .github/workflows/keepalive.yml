@@ -1,0 +1,23 @@
+name: Keep backend awake
+# Sends one harmless request a day so the free Supabase project doesn't hibernate.
+on:
+  schedule:
+    - cron: '17 14 * * *'   # every day at 14:17 UTC (6:17 AM Pacific)
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the sync API
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /tmp/out -w '%{http_code}' -X POST \
+              'https://anwzrbrnjkvjmqgjnzjq.supabase.co/rest/v1/rpc/pull_events' \
+              -H 'apikey: sb_publishable_b0GFowkORv4SZZvMAux4gA_CFj5Imh2' -H 'Content-Type: application/json' \
+              -d '{"p_family":"00000000-0000-0000-0000-000000000000","p_secret":"keepalive-keepalive-keepalive-keepalive","p_since":"2099-01-01T00:00:00Z"}')
+            echo "attempt $i: HTTP $code $(head -c 120 /tmp/out)"
+            # 400 "not allowed" means the database answered: it's awake.
+            if [ "$code" = "400" ] || [ "$code" = "200" ]; then exit 0; fi
+            sleep 60
+          done
+          echo "Backend did not answer" && exit 1
